@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563EB">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <title>Finzy | Control Financiero</title>
+</head>
+<body>
+    <header class="encabezado">
+        <div class="logo">
+            <img src="icon/finzy_logo.png" alt="Logo de Finzy">
+        </div>
+        <div class="texto-derecha">
+            <p id="status_conexion">Offline Ready</p>
+        </div>
+    </header>
+
+    <main>
+        <section id="view-dashboard" class="vista">
+            <div class="card-balance">
+                <span>Balance Disponible</span>
+                <h2 id="balance_total">$0.00</h2>
+            </div>
+
+            <div class="contenedor">
+                <div class="card-kpi">
+                    <span>Ingresos</span>
+                    <p id="total_ingresos">$0.00</p>
+                </div>
+                <div class="card-kpi">
+                    <span>Gastos</span>
+                    <p id="total_gastos">$0.00</p>
+                </div>
+            </div>
+
+            <div class="acciones-rapidas">
+                <button id="btn_open_ingreso">+ Ingreso</button>
+                <button id="btn_open_gasto">- Gasto</button>
+            </div>
+
+            <div class="card-meta-resumen">
+                <div class="meta-header-mini">
+                    <p>Meta activa: <strong id="dashboard_meta_nombre">Sin meta definida</strong></p>
+                    <span id="dashboard_meta_pct">0%</span>
+                </div>
+                <progress id="dashboard_progress" value="0" max="100"></progress>
+            </div>
+
+            <div class="ad-banner">Espacio Patrocinado / Beneficios Finzy</div>
+        </section>
+
+        <section id="view-metas" class="vista" hidden>
+            <h2 class="titulo-seccion">Meta de Ahorro</h2>
+            
+            <div class="card-panel">
+                <label for="meta_nombre">¿Qué deseas lograr?</label>
+                <input type="text" id="meta_nombre" placeholder="Ej: Laptop nueva, inscripción, renta">
+                
+                <label for="cantidad_objetivo">Monto objetivo ($ MXN)</label>
+                <input type="number" id="cantidad_objetivo" placeholder="0.00" min="1">
+                
+                <button id="btn_crear_meta" class="btn-primario">Guardar Meta</button>
+            </div>
+
+            <div class="card-panel">
+                <div class="meta-header-mini">
+                    <strong id="meta_titulo_actual">Sin meta activa</strong>
+                    <span id="meta_porcentaje" class="badge-azul">0%</span>
+                </div>
+                <progress id="meta_barra_progreso" value="0" max="100"></progress>
+                <p class="meta-detalle" id="meta_montos_detalle">$0.00 ahorrados de $0.00</p>
+
+                <div class="fila-abono">
+                    <input type="number" id="abono_monto" placeholder="Monto a abonar ($)" min="1">
+                    <button id="btn_abonar_meta" class="btn-exito">Abonar</button>
+                </div>
+            </div>
+
+            <div class="card-panel">
+                <h3>Simulador de Ahorro Semanal</h3>
+                <p class="subtexto">Desliza para calcular en cuánto tiempo alcanzarás tu meta:</p>
+                <input type="range" id="simulador_rango" min="50" max="2000" step="50" value="200">
+                <div class="simulador-resultado">
+                    <span>Ahorrando <strong id="simulador_semanal">$200</strong> / semana:</span>
+                    <p id="simulador_tiempo">Define una meta para calcular</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-historial" class="vista" hidden>
+            <h2 class="titulo-seccion">Historial de Movimientos</h2>
+            
+            <div class="filtros-historial">
+                <button class="btn-filtro activo" data-filtro="todos">Todos</button>
+                <button class="btn-filtro" data-filtro="ingreso">Ingresos</button>
+                <button class="btn-filtro" data-filtro="gasto">Gastos</button>
+            </div>
+
+            <ul id="lista_movimientos" class="lista-transacciones">
+            </ul>
+        </section>
+
+        <section id="view-ajustes" class="vista" hidden>
+            <h2 class="titulo-seccion">Ajustes y Respaldo</h2>
+            
+            <div class="card-panel">
+                <h3>Portabilidad de Datos</h3>
+                <p class="subtexto">Tus datos viven 100% en tu dispositivo. Exporta una copia cuando lo necesites.</p>
+                <button id="btn_exportar_csv" class="btn-secundario">Descargar reporte en Excel (CSV)</button>
+                <button id="btn_exportar_json" class="btn-secundario">Exportar respaldo (JSON)</button>
+                
+                <label for="input_importar_json" class="btn-secundario label-archivo">
+                    Restaurar respaldo (JSON)
+                </label>
+                <input type="file" id="input_importar_json" accept=".json" hidden>
+            </div>
+
+            <div class="card-panel zona-peligro">
+                <h3>Zona de Reinicio</h3>
+                <p class="subtexto">Elimina todos los movimientos y metas guardadas en este navegador.</p>
+                <button id="btn_borrar_todo" class="btn-peligro">Borrar todos los datos</button>
+            </div>
+        </section>
+    </main>
+
+    <div id="modal_movimiento" class="modal-overlay" hidden>
+        <div class="modal-caja">
+            <h3 id="modal_titulo">Nuevo Movimiento</h3>
+            <form id="form_movimiento">
+                <input type="hidden" id="mov_tipo" value="ingreso">
+                
+                <label for="mov_concepto">Concepto</label>
+                <input type="text" id="mov_concepto" placeholder="Ej: Beca, comida, pasajes" required>
+
+                <label for="mov_categoria">Categoría</label>
+                <select id="mov_categoria">
+                    <option value="Alimentación">Alimentación</option>
+                    <option value="Transporte">Transporte</option>
+                    <option value="Escuela / Copias">Escuela / Copias</option>
+                    <option value="Beca / Mesada">Beca / Mesada</option>
+                    <option value="Ocio">Ocio</option>
+                    <option value="Otros">Otros</option>
+                </select>
+
+                <label for="mov_monto">Monto ($ MXN)</label>
+                <input type="number" id="mov_monto" placeholder="0.00" step="0.01" min="0.01" required>
+
+                <div class="modal-botones">
+                    <button type="button" id="btn_cerrar_modal" class="btn-cancelar">Cancelar</button>
+                    <button type="submit" class="btn-primario">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <nav class="nav-inferior">
+        <button class="nav-item activo" data-target="view-dashboard">Inicio</button>
+        <button class="nav-item" data-target="view-metas">Metas</button>
+        <button class="nav-item" data-target="view-historial">Historial</button>
+        <button class="nav-item" data-target="view-ajustes">Ajustes</button>
+    </nav>
+
+    <script src="funcion.js"></script>
+</body>
+</html>
